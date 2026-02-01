@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Amelko, zostaniesz moją walentynką? 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff4d6d, #ff758f);
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    color: white;
+    text-align: center;
+}
+
+/* KARTA */
+.card {
+    background: rgba(0,0,0,0.25);
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 340px;
+    margin: auto;
+    margin-top: 20vh;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 2;
+}
+
+h1 {
+    font-size: 26px;
+}
+
+p {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+/* PRZYCISKI */
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+    height: 60px;
+}
+
+button {
+    font-size: 16px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+#yes {
+    background: #2ecc71;
+    color: white;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+#no {
+    background: #e74c3c;
+    color: white;
+    position: absolute;
+    left: 50%;
+    transform: translateX(60px);
+}
+
+/* LICZNIK */
+#countdown {
+    font-size: 14px;
+    margin-top: 10px;
+    opacity: 0.9;
+}
+
+/* SERDUSZKA */
+.heart {
+    position: fixed;
+    top: -10px;
+    font-size: 20px;
+    animation: fall linear forwards;
+    z-index: 1;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh);
+        opacity: 0;
+    }
+}
+
+/* STRONA 2 */
+#lovePage {
+    display: none;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MUZYKA -->
+<iframe id="music" width="0" height="0"
+src="https://www.youtube.com/embed/iLdvMQgltTE?start=17&autoplay=1&mute=1"
+allow="autoplay"></iframe>
+
+<div class="card" id="question">
+    <h1>Hej Amelko 💕</h1>
+    <p>
+        Od mojego serca na Twój ekran…<br>
+        Czy zostaniesz moją walentynką? 🌹
+    </p>
+
+    <div class="buttons">
+        <button id="yes">TAK 💖</button>
+        <button id="no">NIE 😅</button>
+    </div>
+
+    <div id="countdown">TAK odblokuje się za: 20 s</div>
+</div>
+
+<div id="lovePage">
+    <h1>To była najlepsza odpowiedź 💘</h1>
+    <img src="nasze-zdjecie.jpg" width="280">
+    <p>Z Tobą każdy dzień jest świętem ❤️</p>
+</div>
+
+<script>
+// ===== MUZYKA =====
+document.addEventListener("click", () => {
+    const iframe = document.getElementById("music");
+    iframe.src = iframe.src.replace("mute=1", "mute=0");
+}, { once: true });
+
+// ===== UCIEKANIE NIE + WIBRACJA =====
+const noBtn = document.getElementById("no");
+const card = document.querySelector(".card");
+
+function vibrate() {
+    if (navigator.vibrate) {
+        navigator.vibrate(50); // krótka wibracja
+    }
+}
+
+function moveNo() {
+    const cardRect = card.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = cardRect.width - btnRect.width - 20;
+    const maxY = cardRect.height - btnRect.height - 20;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY + 120;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+
+    vibrate();
+}
+
+noBtn.addEventListener("mouseenter", moveNo);
+
+// pokaz ucieczki na start
+setTimeout(moveNo, 800);
+setTimeout(moveNo, 1600);
+
+// ===== LICZNIK 20 SEKUND =====
+let timeLeft = 20;
+const countdown = document.getElementById("countdown");
+const yesBtn = document.getElementById("yes");
+
+const timer = setInterval(() => {
+    timeLeft--;
+    countdown.textContent = `TAK odblokuje się za: ${timeLeft} s`;
+
+    if (timeLeft <= 0) {
+        clearInterval(timer);
+        countdown.textContent = "Możesz już kliknąć TAK 💖";
+        yesBtn.style.opacity = "1";
+        yesBtn.style.pointerEvents = "auto";
+    }
+}, 1000);
+
+// ===== SERDUSZKA =====
+setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}, 300);
+
+// ===== STRONA 2 =====
+yesBtn.onclick = () => {
+    document.getElementById("question").style.display = "none";
+    document.getElementById("lovePage").style.display = "flex";
+};
+</script>
+
+</body>
+</html>
